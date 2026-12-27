@@ -1,0 +1,246 @@
+.spage {
+  min-height: 100vh;
+}
+.sp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 6px;
+}
+.sp-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.sp {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 16px 130px;
+}
+.sp-sec {
+  margin-top: 22px;
+}
+.sp-note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sp-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 4px 16px;
+}
+.sp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sp-row:last-child {
+  border-bottom: 0;
+}
+.sp-row.col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.sp-rowhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sp-lab {
+  font-weight: 700;
+}
+.sp-ctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sp-sel {
+  min-width: 170px;
+}
+.sp-sw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+}
+.sp-chip.on {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface) inset;
+}
+.sp-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sp-face {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.spage input[type="color"] {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.sp-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sp-val {
+  min-width: 52px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sw {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--chipbg);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+.sw[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.sw[aria-checked="true"]::after {
+  transform: translateX(18px);
+}
+.sp-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  z-index: 20;
+}
+.sp-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sp-btns {
+  display: flex;
+  gap: 8px;
+}
+.btn.dis {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.sp-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%) translateY(10px);
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+  z-index: 40;
+}
+.sp-toast.on {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+.dlg {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 16, 30, 0.5);
+  z-index: 50;
+}
+.dlg-card {
+  width: min(100%, 400px);
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.dlg-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.dlg-card p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+a.btn.primary {
+  color: var(--accent-ink);
+}
+@media (max-width: 700px) {
+  .sp .seg button {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+  .sp-row {
+    flex-wrap: wrap;
+  }
+  .sp-row > .sp-ctl {
+    max-width: 100%;
+  }
+}
