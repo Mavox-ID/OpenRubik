@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="../icon.png" type="image/png" />
+    <title>Settings - Open Rubik</title>
+    <meta name="robots" content="noindex,follow" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/settings.css" />
+    <script>
+      (function () {
+        var t = null;
+        try {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          if (m) t = m[1];
+        } catch (e) {}
+        var st = null;
+        try {
+          st = JSON.parse(localStorage.getItem("ob-settings") || "{}").theme;
+        } catch (e) {}
+        if (st === "system") t = null;
+        else if (!t) {
+          try {
+            t = localStorage.getItem("theme");
+          } catch (e) {}
+        }
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body class="spage">
+    <div class="sp-top">
+      <a class="btn" id="sp-home" href="../">Back</a>
+      <h1 class="sp-title">Settings</h1>
+      <a class="btn" id="sp-docs" href="../docs/">Docs</a>
+    </div>
+    <main class="sp" id="app"></main>
+    <div class="sp-bar" id="bar">
+      <label class="sp-auto"
+        ><button class="sw" id="auto" role="switch" aria-checked="false"></button
+        ><span>Save changes automatically when leaving the page</span></label
+      >
+      <div class="sp-btns">
+        <button class="btn" id="discard">Discard changes</button>
+        <button class="btn primary" id="apply">Apply</button>
+      </div>
+    </div>
+    <script src="../js/i18n.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
