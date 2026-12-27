@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" id="fav" href="../icon.png" type="image/png" />
+    <title>FTO Solver | Open Rubik</title>
+    <meta name="description" content="FTO solver. Paint your puzzle or enter a scramble and play the solution move by move on a 3D model." />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://openrubik.com/fto/" />
+    <meta name="theme-color" content="#e89c1f" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="../icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Open Rubik" />
+    <meta property="og:title" content="FTO Solver | Open Rubik" />
+    <meta property="og:description" content="FTO solver. Paint your puzzle or enter a scramble and play the solution move by move on a 3D model." />
+    <meta property="og:url" content="https://openrubik.com/fto/" />
+    <meta property="og:image" content="https://openrubik.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FTO Solver | Open Rubik" />
+    <meta name="twitter:description" content="FTO solver. Paint your puzzle or enter a scramble and play the solution move by move on a 3D model." />
+    <meta name="twitter:image" content="https://openrubik.com/og.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "FTO Solver | Open Rubik", "url": "https://openrubik.com/fto/", "description": "FTO solver. Paint your puzzle or enter a scramble and play the solution move by move on a 3D model.", "applicationCategory": "GameApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "Open Rubik", "url": "https://openrubik.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Open Rubik", "item": "https://openrubik.com/"}, {"@type": "ListItem", "position": 2, "name": "FTO Solver", "item": "https://openrubik.com/fto/"}]}]}</script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <script>
+      (function () {
+        var t = null;
+        try {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          if (m) t = m[1];
+        } catch (e) {}
+        var st = null;
+        try {
+          st = JSON.parse(localStorage.getItem("ob-settings") || "{}").theme;
+        } catch (e) {}
+        if (st === "system") t = null;
+        else if (!t) {
+          try {
+            t = localStorage.getItem("theme");
+          } catch (e) {}
+        }
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body data-puzzle="fto" data-root="../" data-view="solver">
+    <h1 class="vh">FTO Solver</h1>
+    <p class="vh">FTO solver. Paint your puzzle or enter a scramble and play the solution move by move on a 3D model.</p>
+    <noscript><p class="vh">Open Rubik needs JavaScript.</p></noscript>
+    <div class="topbar">
+      <div class="tabwrap">
+        <button class="tabarr l" id="tabl" aria-label="Scroll left" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <nav class="tabs" id="tabs">
+        <button data-p="2">2&times;2</button>
+        <button data-p="3" class="on">3&times;3</button>
+        <button data-p="4">4&times;4</button>
+        <button data-p="mirror">Mirror</button>
+        <button data-p="pyra">Pyraminx</button>
+        <button data-p="skewb">Skewb</button>
+        <button data-p="rem">Rem-Level</button>
+        </nav>
+        <button class="tabarr r" id="tabr" aria-label="Scroll right" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="tools">
+      <a class="setbtn" id="setbtn" href="../settings/" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2" />
+          <circle cx="12" cy="12" r="7.4" stroke-dasharray="3.1 2.5" stroke-width="3.2" />
+        </svg>
+      </a>
+      <button
+        class="themesw"
+        id="theme"
+        data-n="3"
+        role="switch"
+        aria-checked="false"
+        aria-label="Theme: light or dark"
+        title="Light / dark theme"
+      >
+        <span class="tk"
+          ><span class="sun-w"
+            ><svg viewBox="-15 -15 30 30" aria-hidden="true">
+              <defs>
+                <radialGradient id="sg" cx=".4" cy=".35" r=".8">
+                  <stop offset="0" stop-color="#fff2a8" />
+                  <stop offset=".55" stop-color="#ffc83a" />
+                  <stop offset="1" stop-color="#ff9514" />
+                </radialGradient>
+                <radialGradient id="sgl">
+                  <stop offset="0" stop-color="#ffd24d" stop-opacity=".6" />
+                  <stop offset="1" stop-color="#ffd24d" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle class="glow" r="14" fill="url(#sgl)" />
+              <g class="rays" stroke="#ffb52e" stroke-linecap="round" fill="none">
+                <path stroke-width="1.8" d="M0-8.8V-11.8M0 8.8V11.8M-8.8 0H-11.8M8.8 0H11.8" />
+                <path
+                  stroke-width="1.5"
+                  d="M6.2-6.2L8.1-8.1M-6.2 6.2L-8.1 8.1M6.2 6.2L8.1 8.1M-6.2-6.2L-8.1-8.1"
+                />
+              </g>
+              <circle r="5.6" fill="url(#sg)" /></svg></span
+          ><span class="moon-w"
+            ><svg viewBox="-15 -15 30 30" aria-hidden="true">
+              <defs>
+                <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fffbe6" />
+                  <stop offset="1" stop-color="#bfcbea" />
+                </linearGradient>
+                <mask id="mm">
+                  <rect x="-15" y="-15" width="30" height="30" fill="#fff" />
+                  <circle cx="4" cy="-3" r="6.2" fill="#000" />
+                </mask>
+              </defs>
+              <circle r="7.6" fill="url(#mg)" mask="url(#mm)" />
+              <g transform="translate(8.5 -8)">
+                <path class="star" fill="#dfe8ff" d="M0-2.4L.6-.6 2.4 0 .6.6 0 2.4-.6.6-2.4 0-.6-.6z" />
+              </g>
+              <g transform="translate(9 7)">
+                <path
+                  class="star s2"
+                  fill="#dfe8ff"
+                  d="M0-1.8L.45-.45 1.8 0 .45.45 0 1.8-.45.45-1.8 0-.45-.45z"
+                />
+              </g>
+              <g transform="translate(-9 8.5)">
+                <path class="star s3" fill="#dfe8ff" d="M0-1.5L.4-.4 1.5 0 .4.4 0 1.5-.4.4-1.5 0-.4-.4z" />
+              </g></svg></span></span
+        ><span class="knob"
+          ><span class="mc"
+            ><i class="t"></i><i class="b"></i><i class="f"></i><i class="k"></i><i class="r"></i
+            ><i class="l"></i></span
+        ></span>
+      </button>
+      <button class="cpill" id="cpill" aria-label="Accent colour" title="Accent colour">
+        <span class="cw"
+          ><span class="cc" id="cc"
+            ><i class="f"></i><i class="r"></i><i class="b"></i><i class="l"></i><i class="t"></i
+            ><i class="d"></i></span
+        ></span>
+      </button>
+      </div>
+      <div class="cpop" id="cpop" hidden></div>
+    </div>
+    <main>
+
+
+
+
+      <section id="tab-fto" class="tab"></section>
+
+      <section id="timer" class="timer"></section>
+
+
+    </main>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/app-08.js"></script>
+    <script src="../js/app-18.js"></script>
+    <script src="../js/app-21.js"></script>
+    <script src="../js/app-23.js"></script>
+    <script src="../js/app-24.js"></script>
+    <script src="../js/app-25.js"></script>
+    <script src="../js/app-26.js"></script>
+    <script src="../js/app-27.js"></script>
+    <script src="../js/app-28.js"></script>
+    <script src="../js/app-32.js"></script>
+    <script src="../js/app-33.js"></script>
+    <script src="../js/app-36.js"></script>
+    <script src="../js/app-40.js"></script>
+    <script src="../js/app-42.js"></script>
+    <script src="../js/app-43.js"></script>
+    <script src="../js/app-45.js"></script>
+    <script src="../js/app-47.js"></script>
+    <script src="../js/app-49.js"></script>
+    <script src="../js/app-50.js"></script>
+    <script src="../js/app-52.js"></script>
+    <script src="../js/app-57.js"></script>
+    <script src="../js/app-61.js"></script>
+  </body>
+</html>
