@@ -1,0 +1,65 @@
+.spage {
+  min-height: 100vh;
+}
+.sp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px 6px;
+}
+.sp-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+a.btn.primary {
+  color: var(--accent-ink);
+}
+.sp {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px 40px;
+}
+.dc-sub {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.dc-what {
+  margin: 4px 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dc-val {
+  text-align: right;
+  font-weight: 600;
+  max-width: 62%;
+  overflow-wrap: anywhere;
+}
+a.sp-row {
+  text-decoration: none;
+  color: var(--ink);
+}
+a.sp-row:hover {
+  color: var(--accent-ink);
+}
+.dc-tag {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+.dc-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
