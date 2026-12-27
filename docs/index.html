@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="../icon.png" type="image/png" />
+    <title>Puzzle Documentation | Open Rubik</title>
+    <meta name="description" content="Facts about every puzzle on Open Rubik: who invented it, how many positions it has, how many moves our solver needs and the world records." />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://openrubik.com/docs/" />
+    <meta name="theme-color" content="#e89c1f" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="../icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Open Rubik" />
+    <meta property="og:title" content="Puzzle Documentation | Open Rubik" />
+    <meta property="og:description" content="Facts about every puzzle on Open Rubik: who invented it, how many positions it has, how many moves our solver needs and the world records." />
+    <meta property="og:url" content="https://openrubik.com/docs/" />
+    <meta property="og:image" content="https://openrubik.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Puzzle Documentation | Open Rubik" />
+    <meta name="twitter:description" content="Facts about every puzzle on Open Rubik: who invented it, how many positions it has, how many moves our solver needs and the world records." />
+    <meta name="twitter:image" content="https://openrubik.com/og.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Puzzle Documentation | Open Rubik", "url": "https://openrubik.com/docs/", "description": "Facts about every puzzle on Open Rubik: who invented it, how many positions it has, how many moves our solver needs and the world records.", "isPartOf": {"@type": "WebSite", "name": "Open Rubik", "url": "https://openrubik.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Open Rubik", "item": "https://openrubik.com/"}, {"@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://openrubik.com/docs/"}]}]}</script>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/settings.css" />
+    <link rel="stylesheet" href="../css/docs.css" />
+    <script>
+      (function () {
+        var t = null;
+        try {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          if (m) t = m[1];
+        } catch (e) {}
+        var st = null;
+        try {
+          st = JSON.parse(localStorage.getItem("ob-settings") || "{}").theme;
+        } catch (e) {}
+        if (st === "system") t = null;
+        else if (!t) {
+          try {
+            t = localStorage.getItem("theme");
+          } catch (e) {}
+        }
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body class="spage">
+    <div class="sp-top">
+      <a class="btn" href="../">Back</a>
+      <h1 class="sp-title">Documentation</h1>
+      <span></span>
+    </div>
+    <main class="sp">
+      <p class="dc-sub">Choose a puzzle to read about it.</p>
+      <div class="sp-card">
+        <a class="sp-row" href="../3x3/docs/"><span class="sp-lab">3x3 Cube</span><span class="dc-tag">Ernő Rubik, 1974</span></a>
+        <a class="sp-row" href="../2x2/docs/"><span class="sp-lab">2x2 Cube</span><span class="dc-tag">Larry Nichols, 1970</span></a>
+        <a class="sp-row" href="../4x4/docs/"><span class="sp-lab">4x4 Cube</span><span class="dc-tag">Péter Sebestény, 1981</span></a>
+        <a class="sp-row" href="../5x5/docs/"><span class="sp-lab">5x5 Cube</span><span class="dc-tag">Udo Krell</span></a>
+        <a class="sp-row" href="../6x6/docs/"><span class="sp-lab">6x6 Cube</span><span class="dc-tag">Panagiotis Verdes</span></a>
+        <a class="sp-row" href="../7x7/docs/"><span class="sp-lab">7x7 Cube</span><span class="dc-tag">Panagiotis Verdes</span></a>
+        <a class="sp-row" href="../mirror/docs/"><span class="sp-lab">Mirror Cube</span><span class="dc-tag">Hidetoshi Takeji, 2006</span></a>
+        <a class="sp-row" href="../pyraminx/docs/"><span class="sp-lab">Pyraminx</span><span class="dc-tag">Uwe Mèffert, 1970</span></a>
+        <a class="sp-row" href="../skewb/docs/"><span class="sp-lab">Skewb</span><span class="dc-tag">Tony Durham</span></a>
+        <a class="sp-row" href="../kilominx/docs/"><span class="sp-lab">Kilominx</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../megaminx/docs/"><span class="sp-lab">Megaminx</span><span class="dc-tag">Several people, independently</span></a>
+        <a class="sp-row" href="../fto/docs/"><span class="sp-lab">FTO</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../floppy/docs/"><span class="sp-lab">Floppy Cube</span><span class="dc-tag">Katsuhiko Okamoto</span></a>
+        <a class="sp-row" href="../domino/docs/"><span class="sp-lab">Domino Cube</span><span class="dc-tag">Ernő Rubik, 1983</span></a>
+        <a class="sp-row" href="../2x2x3/docs/"><span class="sp-lab">2x2x3 Tower</span><span class="dc-tag">Katsuhiko Okamoto</span></a>
+        <a class="sp-row" href="../2x2x4/docs/"><span class="sp-lab">2x2x4 Tower</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../3x3x4/docs/"><span class="sp-lab">3x3x4 Cuboid</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../void/docs/"><span class="sp-lab">Void Cube</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../ghost/docs/"><span class="sp-lab">Ghost Cube</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../picture/docs/"><span class="sp-lab">Picture Cube</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../dino/docs/"><span class="sp-lab">Dino Cube</span><span class="dc-tag">Robert Webb, 1985</span></a>
+        <a class="sp-row" href="../skewb-diamond/docs/"><span class="sp-lab">Skewb Diamond</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../pyramorphix/docs/"><span class="sp-lab">Pyramorphix</span><span class="dc-tag">Manfred Fritsche, early 1980s</span></a>
+        <a class="sp-row" href="../skewb-ultimate/docs/"><span class="sp-lab">Skewb Ultimate</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../pyraminx-crystal/docs/"><span class="sp-lab">Pyraminx Crystal</span><span class="dc-tag">Uwe Mèffert</span></a>
+        <a class="sp-row" href="../starminx/docs/"><span class="sp-lab">Starminx</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../redi/docs/"><span class="sp-lab">Redi Cube</span><span class="dc-tag">Oskar van Deventer, 2009</span></a>
+        <a class="sp-row" href="../helicopter/docs/"><span class="sp-lab">Helicopter Cube</span><span class="dc-tag"></span></a>
+        <a class="sp-row" href="../curvy-copter/docs/"><span class="sp-lab">Curvy Copter</span><span class="dc-tag">Tom van der Zanden</span></a>
+        <a class="sp-row" href="../sliding-15/docs/"><span class="sp-lab">Sliding 15</span><span class="dc-tag">Noyes Chapman, 1870s</span></a>
+        <a class="sp-row" href="../hungarian-rings/docs/"><span class="sp-lab">Hungarian Rings</span><span class="dc-tag">Endre Pap</span></a>
+        <a class="sp-row" href="../rubiks-clock/docs/"><span class="sp-lab">Rubik's Clock</span><span class="dc-tag">Christopher Wiggs and Christopher Taylor, 1988</span></a>
+        <a class="sp-row" href="../master-pyraminx/docs/"><span class="sp-lab">Master Pyraminx</span><span class="dc-tag"></span></a>
+      </div>
+    </main>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/docs.js"></script>
+  </body>
+</html>
