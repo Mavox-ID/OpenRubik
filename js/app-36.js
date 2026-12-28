@@ -84,7 +84,7 @@
     mc.innerHTML = '<span class="ms">' + icon + "</span>";
     const f = $("fav");
     if (f) {
-      const file = ROOT + ICONS[curP];
+      const file = ROOT + "icons/" + ICONS[curP];
       if (f.getAttribute("href") !== file) {
         f.setAttribute("href", file);
         f.setAttribute("type", "image/png");
