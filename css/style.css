@@ -273,8 +273,12 @@ textarea {
   top: 0;
   width: 32px;
   height: 32px;
-  transform: rotateX(0deg);
+  transform: rotateY(0deg);
   transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.themesw .mc[data-k="spin"] {
+  transform: none !important;
+  transition: none;
 }
 .themesw .mc .ms {
   position: absolute;
@@ -300,7 +304,7 @@ textarea {
   transform: translateX(46px);
 }
 [data-theme="dark"] .themesw .mc {
-  transform: rotateX(360deg);
+  transform: rotateY(360deg);
 }
 .themesw:focus-visible {
   outline: 2px solid var(--accent);
@@ -1643,6 +1647,19 @@ html {
 .tm-face.rec {
   border-color: var(--ok);
 }
+.tm-face.hold {
+  border-color: var(--bad);
+}
+.tm-face.hold .tm-time {
+  color: var(--bad);
+}
+.tm-face.ready {
+  border-color: var(--ok);
+  background: var(--hover);
+}
+.tm-face.ready .tm-time {
+  color: var(--ok);
+}
 .tm-time {
   font-size: clamp(42px, 9vw, 68px);
   font-weight: 900;
@@ -1934,6 +1951,21 @@ html {
 .pk-scr[hidden] {
   display: none;
 }
+.pk-scr [id$="-player"] {
+  width: 100%;
+  margin-top: 8px;
+}
+.pk-scr [id$="-player"] .row {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 10px;
+}
+.pk-scr .speed span {
+  white-space: nowrap;
+}
+.pk [id$="-player"] .speed {
+  width: 250px;
+}
 .pk-scr {
   display: flex;
   flex-direction: column;
@@ -2157,8 +2189,6 @@ body.hide-timer #timer {
   color: var(--muted);
 }
 body[data-view="mix"] #timer,
-body[data-view="mix"] .mvpad,
-body[data-view="mix"] .lbar,
 body[data-view="mix"] .pk-clock,
 body[data-view="mix"] .pk-stats {
   display: none !important;
