@@ -84,6 +84,10 @@
       updUndo();
       view.move(m, 190);
     }
+    view.dragMove = function (m) {
+      if (view.busy) return;
+      doMove(m);
+    };
     function syncPad() {
       $("s-mv3").hidden = $("s-mv4").hidden = true;
       if (N >= 4) {

@@ -6,7 +6,7 @@
       '<div class="tm-card">' +
       '<div class="tm-main">' +
       '<div class="tm-head"><b id="tm-puz">3×3</b><span id="tm-state">Ready</span></div>' +
-      '<button class="tm-face" id="tm-face" aria-label="Start or stop the timer"><span class="tm-time" id="tm-time">0.000</span><small id="tm-hint">Click or press Space to start</small></button>' +
+      '<button class="tm-face" id="tm-face" aria-label="Start or stop the timer"><span class="tm-time" id="tm-time">0.000</span><small id="tm-hint">Hold Space or the timer, then release to start</small></button>' +
       "</div>" +
       '<div class="tm-side">' +
       '<div class="tm-stats" id="tm-stats"></div>' +
@@ -19,7 +19,12 @@
       t0 = 0,
       raf = 0,
       running = false,
-      flash = "";
+      flash = "",
+      hold = "",
+      holdTimer = 0,
+      holdKey = false,
+      swallow = false;
+    const HOLD_HINT = "Hold Space or the timer, then release to start";
     const face = $("tm-face"),
       timeEl = $("tm-time"),
       hint = $("tm-hint"),
@@ -153,7 +158,7 @@
       const rec = Math.round(dt) < prevBest && times.length > 1;
       stateEl.textContent = rec ? "New best" : "Stopped";
       face.classList.toggle("rec", rec);
-      hint.textContent = "Click or press Space for the next solve";
+      hint.textContent = HOLD_HINT;
       render();
     }
     function abort() {
@@ -163,22 +168,82 @@
       face.classList.remove("run");
       timeEl.textContent = "0.000";
       stateEl.textContent = "Ready";
-      hint.textContent = "Click or press Space to start";
+      hint.textContent = HOLD_HINT;
     }
-    function toggle() {
-      if (running) stop();
-      else {
-        face.classList.remove("rec");
-        start();
+    function holdMs() {
+      const h = typeof SETTINGS.hold === "number" && SETTINGS.hold >= 0 && SETTINGS.hold <= 1 ? SETTINGS.hold : 0.3;
+      return Math.round(h * 1000);
+    }
+    function setHold(s) {
+      hold = s;
+      face.classList.toggle("hold", s === "hold");
+      face.classList.toggle("ready", s === "ready");
+      if (s === "hold") {
+        stateEl.textContent = "Hold";
+        hint.textContent = "Keep holding";
+      } else if (s === "ready") {
+        stateEl.textContent = "Ready";
+        hint.textContent = "Release to start";
+      } else if (!running) {
+        stateEl.textContent = "Ready";
+        hint.textContent = HOLD_HINT;
       }
     }
-    face.onclick = toggle;
+    function press(viaKey) {
+      if (running) {
+        stop();
+        swallow = true;
+        return;
+      }
+      if (hold) return;
+      holdKey = viaKey;
+      face.classList.remove("rec");
+      setHold("hold");
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () {
+        if (hold === "hold") setHold("ready");
+      }, holdMs());
+    }
+    function release() {
+      if (swallow) {
+        swallow = false;
+        return;
+      }
+      if (!hold) return;
+      clearTimeout(holdTimer);
+      const go = hold === "ready";
+      setHold("");
+      if (go) start();
+    }
+    function cancelHold() {
+      swallow = false;
+      if (!hold) return;
+      clearTimeout(holdTimer);
+      setHold("");
+    }
+    face.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      try {
+        face.setPointerCapture(e.pointerId);
+      } catch (err) {}
+      press(false);
+    });
+    face.addEventListener("pointerup", function () {
+      if (!holdKey) release();
+    });
+    face.addEventListener("pointercancel", cancelHold);
+    face.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+    window.addEventListener("blur", cancelHold);
     document.addEventListener("keydown", function (e) {
       if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (curTab === "rem" || $("timer").hidden) return;
       const t = e.target;
       if (
         t &&
+        t !== face &&
         (t.tagName === "INPUT" ||
           t.tagName === "TEXTAREA" ||
           t.tagName === "SELECT" ||
@@ -186,7 +251,23 @@
       )
         return;
       e.preventDefault();
-      toggle();
+      press(true);
+    });
+    document.addEventListener("keyup", function (e) {
+      if (e.code !== "Space") return;
+      if (curTab === "rem" || $("timer").hidden) return;
+      const t = e.target;
+      if (
+        t &&
+        t !== face &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "TEXTAREA" ||
+          t.tagName === "SELECT" ||
+          t.tagName === "BUTTON")
+      )
+        return;
+      e.preventDefault();
+      release();
     });
     $("tm-del").onclick = function () {
       if (running || !times.length) return;
@@ -218,13 +299,14 @@
       setPuzzle: function (p) {
         if (p === puz) return;
         abort();
+        cancelHold();
         puz = p;
         load();
         render();
         face.classList.remove("rec");
         timeEl.textContent = "0.000";
         stateEl.textContent = "Ready";
-        hint.textContent = "Click or press Space to start";
+        hint.textContent = HOLD_HINT;
       },
     };
   })();

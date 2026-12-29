@@ -3,7 +3,11 @@
     const box = o.box;
     box.className = "pk";
     box.innerHTML =
-      '<div class="pk-scr" hidden><div class="soltitle"></div><div class="chips"></div></div>' +
+      '<div class="pk-scr" hidden><div class="soltitle"></div><div class="chips" id="' +
+      o.pl.pfx +
+      '-chips"></div><div id="' +
+      o.pl.pfx +
+      '-player"></div></div>' +
       '<div class="algrow pk-in"><input class="inp grow" placeholder="' +
       (o.placeholder || "Your scramble, e.g. F R2 U'") +
       '" spellcheck="false" autocomplete="off" /><button class="btn sq">OK</button></div>' +
@@ -25,6 +29,7 @@
       cntEl = box.querySelectorAll(".pk-clock b")[1],
       stBtn = box.querySelector(".pk-clock .btn"),
       stEl = box.querySelector(".pk-stats");
+    const pl = makePlayer(o.pl.pfx, o.pl.view, o.pl.getN || null, o.pl.ad ? Object.assign({ box: o.pl.pfx + "-chips" }, o.pl.ad) : null);
     let log = [],
       t0 = 0,
       tEnd = 0,
@@ -32,7 +37,6 @@
       instant = !!SETTINGS.instant,
       speed = +SETTINGS.speed > 0 ? +SETTINGS.speed : 0.26,
       shown = false,
-      base = [],
       busy = false;
     let lenKey = "",
       len = 0;
@@ -146,23 +150,18 @@
     };
     function showSeq(moves) {
       scrEl.hidden = !moves.length;
-      chipEl.innerHTML = "";
       titEl.textContent = moves.length ? "Scramble: " + moves.length + " " + plural(moves.length) : "";
-      moves.forEach(function (m) {
-        const ch = el("div", "chip");
-        ch.innerHTML = o.chip(m);
-        ch.title = o.words(m);
-        chipEl.appendChild(ch);
-      });
     }
     async function runScramble(moves) {
       if (busy) return;
       busy = true;
       resetRun();
+      pl.stop();
       await o.setSolved();
       showSeq(moves);
+      pl.load(moves, o.pl.home(), o.pl.tag ? o.pl.tag() : null);
       await o.play(moves, scrMs());
-      base = moves.slice();
+      pl.end();
       busy = false;
     }
     function custom() {
@@ -201,11 +200,16 @@
       reset: function () {
         resetRun();
         showSeq([]);
-        base = [];
+        pl.clear();
         inp.value = "";
       },
       move: async function (m) {
         if (busy || !o.canMove()) return;
+        pl.stop();
+        if (!pl.start) pl.load([], o.pl.home(), o.pl.tag ? o.pl.tag() : null);
+        scrEl.hidden = false;
+        if (!pl.moves.length) titEl.textContent = "";
+        pl.push(o.norm ? o.norm(m) : m);
         if (!t0) {
           t0 = performance.now();
           tEnd = 0;
@@ -221,11 +225,7 @@
       ms: ms,
       setLen: setLen,
       history: function () {
-        return base.concat(
-          log.map(function (x) {
-            return x.m;
-          }),
-        );
+        return pl.moves.slice(0, pl.idx);
       },
     };
   }

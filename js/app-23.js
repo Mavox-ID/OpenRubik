@@ -270,6 +270,31 @@
           else jump(moves.length);
         }
       },
+      push: function (m) {
+        dir = 0;
+        const at = part * PART + idx;
+        if (at < all.length) all = all.slice(0, at);
+        all.push(m);
+        const k = Math.floor((all.length - 1) / PART);
+        if (k === part) {
+          moves = all.slice(part * PART);
+          idx = moves.length;
+        } else {
+          const pre = all.slice(0, k * PART);
+          if (ad) {
+            base = ad.apply(start, pre);
+            baseTag = null;
+          } else {
+            base = E.applyMoves(getN(), start, pre);
+            baseTag = advanceTag(getN(), startTag, pre);
+          }
+          part = k;
+          moves = [m];
+          idx = 1;
+        }
+        build();
+        upd();
+      },
       get start() {
         return start;
       },

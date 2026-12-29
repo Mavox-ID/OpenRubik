@@ -24,13 +24,33 @@
       const self = this;
       let drag = null;
       this.svg.addEventListener("pointerdown", function (e) {
-        drag = { x: e.clientX, y: e.clientY };
+        const t = e.target,
+          ok =
+            typeof self.dragMove === "function" &&
+            !self.busy &&
+            !(typeof SETTINGS !== "undefined" && SETTINGS.dragturn === false) &&
+            t &&
+            t.dataset &&
+            t.dataset.i !== undefined;
+        drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, hit: ok ? +t.dataset.i : -1 };
         try {
           self.svg.setPointerCapture(e.pointerId);
         } catch (err) {}
       });
       this.svg.addEventListener("pointermove", function (e) {
         if (!drag) return;
+        if (drag.hit >= 0) {
+          const ux = e.clientX - drag.sx,
+            uy = e.clientY - drag.sy;
+          if (ux * ux + uy * uy < 100) return;
+          const nm = self.dragName(drag.hit, ux, uy);
+          drag.hit = -1;
+          if (nm) {
+            self.dragMove(nm);
+            drag = null;
+          } else drag = { x: e.clientX, y: e.clientY, hit: -1 };
+          return;
+        }
         self.yaw += (e.clientX - drag.x) * 0.6;
         self.pitch = Math.max(-85, Math.min(85, self.pitch + (e.clientY - drag.y) * 0.6));
         drag = { x: e.clientX, y: e.clientY };
@@ -41,6 +61,43 @@
       };
       this.svg.addEventListener("pointerup", end);
       this.svg.addEventListener("pointercancel", end);
+    }
+    dragName(i, dx, dy) {
+      const s = this.info.stickers && this.info.stickers[i];
+      if (!s || !s.poly || !this.info.moves) return null;
+      let c = [0, 0, 0];
+      s.poly.forEach(function (p) {
+        c = vadd(c, p);
+      });
+      c = vmul(c, 1 / s.poly.length);
+      const yaw = this.yaw,
+        pitch = this.pitch,
+        total = this.info.stickers.length;
+      const P = function (v) {
+        return projectPt(viewRot(v, yaw, pitch));
+      };
+      const p0 = P(c),
+        dl = Math.hypot(dx, dy);
+      let best = null,
+        bs = -2,
+        bn = 0;
+      this.info.moves.forEach(function (mv) {
+        if (mv.members.indexOf(i) < 0 || mv.members.length >= total) return;
+        [1, -1].forEach(function (sg) {
+          const p1 = P(axisRot(c, mv.axis, sg * mv.angle * 0.1)),
+            vx = p1[0] - p0[0],
+            vy = p1[1] - p0[1],
+            l = Math.hypot(vx, vy);
+          if (l < 1e-7) return;
+          const cs = (vx * dx + vy * dy) / (l * dl);
+          if (cs > bs + 0.03 || (cs > bs - 0.03 && mv.members.length < bn)) {
+            bs = cs;
+            bn = mv.members.length;
+            best = mv.name + (sg < 0 ? "'" : "");
+          }
+        });
+      });
+      return bs > 0.3 ? best : null;
     }
     logoMarkup(list) {
       const lg = this.lg;
@@ -437,21 +494,25 @@
     }
     buildPal();
     const pad = $(kind + "-pad");
+    function padMove(m) {
+      if (mode !== "edit" || view.busy) return;
+      say(msg, "");
+      hist.push(st.slice());
+      updUndo();
+      net.mark([]);
+      view.move(m, 190).then(function () {
+        st = view.state.slice();
+        net.render(st);
+      });
+    }
+    view.dragMove = padMove;
     padRows(names).forEach(function (row) {
       const r = el("div", "mvrow");
       row.forEach(function (m) {
         const b = el("button", "mv");
         b.textContent = m;
         b.onclick = function () {
-          if (mode !== "edit" || view.busy) return;
-          say(msg, "");
-          hist.push(st.slice());
-          updUndo();
-          net.mark([]);
-          view.move(m, 190).then(function () {
-            st = view.state.slice();
-            net.render(st);
-          });
+          padMove(m);
         };
         r.appendChild(b);
       });
@@ -618,6 +679,19 @@
       code: function (m) {
         return m;
       },
+      pl: {
+        pfx: kind + "m",
+        view: pview,
+        ad: {
+          apply: adapter.apply,
+          invert: adapter.invert,
+          chip: adapter.chip,
+          words: adapter.words,
+        },
+        home: function () {
+          return info.home;
+        },
+      },
       canMove: function () {
         return !pview.busy;
       },
@@ -670,6 +744,15 @@
     });
     kit.setLen(kind, SCR_RANGE[kind][0], SCR_RANGE[kind][1], SCR_RANGE[kind][2]);
     const ppad = $(kind + "-ppad");
+    pview.dragMove = function (m) {
+      if (pview.busy) return;
+      say(pmsg, "");
+      if (kit.ms() > 0) pview.setHighlight(pview.membersOf(m));
+      kit.move(m);
+      pview.idle().then(function () {
+        pview.setHighlight(null);
+      });
+    };
     padRows(names).forEach(function (row) {
       const r = el("div", "mvrow");
       row.forEach(function (m) {

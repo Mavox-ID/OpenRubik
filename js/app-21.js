@@ -99,6 +99,17 @@
   function disp(m) {
     return m[0] !== m[0].toUpperCase() ? m[0].toUpperCase() + "w" + m.slice(1) : m;
   }
+  function inPoly(pts, x, y) {
+    let c = false;
+    for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+      const xi = pts[a][0],
+        yi = pts[a][1],
+        xj = pts[b][0],
+        yj = pts[b][1];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
   function sleep(ms) {
     return new Promise(function (r) {
       setTimeout(r, ms);

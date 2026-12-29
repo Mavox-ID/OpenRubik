@@ -12,6 +12,19 @@
       words: moveWords,
       code: disp,
       norm: toEng,
+      pl: {
+        pfx: "m",
+        view: view,
+        getN: function () {
+          return N;
+        },
+        home: function () {
+          return E.solvedState(N);
+        },
+        tag: function () {
+          return view.defaultTag();
+        },
+      },
       canMove: function () {
         return !view.busy;
       },
@@ -104,6 +117,11 @@
       });
     }
     buildPad();
+    view.dragMove = function (m) {
+      if (view.busy) return;
+      say(msg, "");
+      kit.move(m);
+    };
     kit.setLen("n" + N, SCRAMBLE_LEN[N][0], SCRAMBLE_LEN[N][1], SCRAMBLE_LEN[N][2]);
     $("m-go").onclick = async function () {
       if (view.busy) return;

@@ -37,7 +37,9 @@
         '><polygon points="' +
         ptsAttr(q.full) +
         '" fill="#0c0e12"/>' +
-        '<polygon points="' +
+        '<polygon data-i="' +
+        q.i +
+        '" points="' +
         ptsAttr(q.pts) +
         '" fill="' +
         q.fill +
@@ -49,16 +51,42 @@
     return out;
   }
 
-  function miniPuzzle(kind, hiList, size, state, vb) {
+  function miniPuzzle(kind, hiList, size, state, vb, ang, thin) {
     const info = E.pzInfo(kind);
-    const list = buildScene(
-      info,
-      state || info.home,
-      PZ_VIEW[kind].yaw,
-      PZ_VIEW[kind].pitch,
-      null,
-      pzColorOf(kind),
-    );
+    const scene = function (a) {
+      return buildScene(info, state || info.home, PZ_VIEW[kind].yaw + a, PZ_VIEW[kind].pitch, null, pzColorOf(kind));
+    };
+    const list = scene(ang || 0);
+    if (thin) {
+      const sw = list.length > 120 ? 0.022 : list.length > 50 ? 0.03 : 0.04;
+      return (
+        '<svg class="mini" width="' +
+        size +
+        '" height="' +
+        size +
+        '" viewBox="' +
+        knobFit("p" + kind, function (a) {
+          return scene(a).map(function (q) {
+            return q.full;
+          });
+        }) +
+        '">' +
+        list
+          .map(function (q) {
+            return (
+              '<polygon points="' +
+              ptsAttr(q.full) +
+              '" fill="' +
+              q.fill +
+              '" stroke="#0c0e12" stroke-opacity=".8" stroke-width="' +
+              sw +
+              '" stroke-linejoin="round"/>'
+            );
+          })
+          .join("") +
+        "</svg>"
+      );
+    }
     const hi = hiList ? new Set(hiList) : null;
     return (
       '<svg class="mini" width="' +

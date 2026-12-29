@@ -19,57 +19,70 @@
     }
     return half(p).concat(half(p.slice().reverse()));
   }
-  function miniBox(N, size) {
-    const faces = [
-      { n: [0, 1, 0], a: [1, 0, 0], b: [0, 0, -1], c: 0 },
-      { n: [0, 0, 1], a: [1, 0, 0], b: [0, 1, 0], c: 2 },
-      { n: [1, 0, 0], a: [0, 0, -1], b: [0, 1, 0], c: 1 },
-    ];
-    const sw = N <= 3 ? 0.075 : N <= 5 ? 0.058 : 0.046;
-    const place = function (f, u, v) {
-      return [
-        f.n[0] + f.a[0] * u + f.b[0] * v,
-        f.n[1] + f.a[1] * u + f.b[1] * v,
-        f.n[2] + f.a[2] * u + f.b[2] * v,
-      ].map(function (x) {
-        return x * 0.56;
+  const KNOB_FACES = [
+    { n: [0, 1, 0], a: [1, 0, 0], b: [0, 0, -1], c: 0 },
+    { n: [0, -1, 0], a: [1, 0, 0], b: [0, 0, 1], c: 3 },
+    { n: [1, 0, 0], a: [0, 0, -1], b: [0, 1, 0], c: 1 },
+    { n: [-1, 0, 0], a: [0, 0, 1], b: [0, 1, 0], c: 4 },
+    { n: [0, 0, 1], a: [1, 0, 0], b: [0, 1, 0], c: 2 },
+    { n: [0, 0, -1], a: [-1, 0, 0], b: [0, 1, 0], c: 5 },
+  ];
+  function miniBox(N, size, ang) {
+    const sw = N <= 3 ? 0.04 : N <= 5 ? 0.03 : 0.022;
+    const frame = function (a) {
+      const faces = [];
+      KNOB_FACES.forEach(function (f) {
+        const rn = viewRot(f.n, -35 + a, 26);
+        if (rn[2] <= 0.001) return;
+        const place = function (u, v) {
+          return projectPt(
+            viewRot(
+              [
+                (f.n[0] + f.a[0] * u + f.b[0] * v) * 0.56,
+                (f.n[1] + f.a[1] * u + f.b[1] * v) * 0.56,
+                (f.n[2] + f.a[2] * u + f.b[2] * v) * 0.56,
+              ],
+              -35 + a,
+              26,
+            ),
+          );
+        };
+        faces.push({ f: f, rn: rn, place: place });
       });
+      return faces;
     };
-    const proj = function (p) {
-      return projectPt(viewRot(p, -35, 26));
-    };
+    const faces = frame(ang || 0);
     let out = "";
-    faces.forEach(function (f) {
+    faces.forEach(function (o) {
       for (let i = 0; i < N; i++)
         for (let j = 0; j < N; j++) {
           const u0 = -1 + (2 * i) / N,
             u1 = -1 + (2 * (i + 1)) / N,
             v0 = -1 + (2 * j) / N,
             v1 = -1 + (2 * (j + 1)) / N;
-          const q = [
-            [u0, v0],
-            [u1, v0],
-            [u1, v1],
-            [u0, v1],
-          ].map(function (t) {
-            return proj(place(f, t[0], t[1]));
-          });
-          const pts = ptsAttr(q);
           out +=
-            '<polygon points="' + pts + '" fill="' + COLORS[f.c] + '" stroke="#0c0e12" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+            '<polygon points="' +
+            ptsAttr([o.place(u0, v0), o.place(u1, v0), o.place(u1, v1), o.place(u0, v1)]) +
+            '" fill="' +
+            COLORS[o.f.c] +
+            '" stroke="#0c0e12" stroke-opacity=".85" stroke-width="' +
+            sw +
+            '" stroke-linejoin="round"/>';
         }
+      out +=
+        '<polygon points="' +
+        ptsAttr([o.place(-1, -1), o.place(1, -1), o.place(1, 1), o.place(-1, 1)]) +
+        '" fill="#000" fill-opacity="' +
+        knobLight(o.rn) +
+        '" stroke="#0c0e12" stroke-width="0.05" stroke-linejoin="round"/>';
     });
-    const corners = [];
-    [-1, 1].forEach(function (x) {
-      [-1, 1].forEach(function (y) {
-        [-1, 1].forEach(function (z) {
-          corners.push(proj([x * 0.56, y * 0.56, z * 0.56]));
-        });
+    const vb = knobFit("c", function (a) {
+      return frame(a).map(function (o) {
+        return [o.place(-1, -1), o.place(1, -1), o.place(1, 1), o.place(-1, 1)];
       });
     });
-    out += '<polygon points="' + ptsAttr(hullOf(corners)) + '" fill="none" stroke="#0c0e12" stroke-width="0.11" stroke-linejoin="round"/>';
-    return '<svg class="mini" width="' + size + '" height="' + size + '" viewBox="-1.05 -1.05 2.1 2.1">' + out + "</svg>";
+    return '<svg class="mini" width="' + size + '" height="' + size + '" viewBox="' + vb + '">' + out + "</svg>";
   }
-  function miniCube(N, size) {
-    return miniBox(N, size);
+  function miniCube(N, size, ang) {
+    return miniBox(N, size, ang);
   }

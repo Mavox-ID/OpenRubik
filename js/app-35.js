@@ -380,6 +380,27 @@
       words: adapter.words,
       code: disp,
       norm: toEng,
+      pl: {
+        pfx: "mpm",
+        view: pview,
+        ad: {
+          apply: function (s, m) {
+            if (pic && pview.pic && s.join() === E.solvedState(3).join())
+              pview.nextStk = idStk(pview.g).map(function (t) {
+                return advanceTag(3, t, m);
+              });
+            return E.applyMoves(3, s, m);
+          },
+          invert: function (m) {
+            return E.invertMove(m);
+          },
+          chip: adapter.chip,
+          words: adapter.words,
+        },
+        home: function () {
+          return E.solvedState(3);
+        },
+      },
       canMove: function () {
         return !pview.busy;
       },

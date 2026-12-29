@@ -203,6 +203,7 @@
               const i = g.map.get(x + "," + y + "," + z + "|" + f);
               if (i !== undefined) {
                 const s = el("div", "st");
+                s.dataset.i = i;
                 fc.appendChild(s);
                 this.sts[i] = s;
               }
@@ -631,6 +632,7 @@
       items.sort(function (a, b) {
         return a.z - b.z;
       });
+      this.hitItems = items;
       ctx.lineJoin = "round";
       const accent = (window.getComputedStyle(document.documentElement).getPropertyValue("--accent") || "#e89c1f").trim();
       const bad = (window.getComputedStyle(document.documentElement).getPropertyValue("--bad") || "#d62b36").trim();
@@ -710,11 +712,89 @@
       }
       this.placeLogo();
     }
+    hitAt(e) {
+      if (this.boxes || typeof this.dragMove !== "function") return -1;
+      if (typeof SETTINGS !== "undefined" && SETTINGS.dragturn === false) return -1;
+      if (this.busy) return -1;
+      if (this.cv) {
+        const r = this.cv.canvas.getBoundingClientRect(),
+          x = e.clientX - r.left,
+          y = e.clientY - r.top,
+          list = this.hitItems || [];
+        for (let k = list.length - 1; k >= 0; k--) {
+          const it = list[k];
+          if (!it.cap && inPoly(it.b, x, y)) return it.i;
+        }
+        return -1;
+      }
+      const t = e.target && e.target.closest ? e.target.closest(".st") : null;
+      return t && t.dataset && t.dataset.i !== undefined ? +t.dataset.i : -1;
+    }
+    dragName(i, dx, dy) {
+      const g = this.g,
+        N = this.N,
+        m = N - 1,
+        p = g.pos[i],
+        n = g.nor[i];
+      const ya = (this.yaw * Math.PI) / 180,
+        pa = (this.pitch * Math.PI) / 180;
+      const cy = Math.cos(ya),
+        sy = Math.sin(ya),
+        cp = Math.cos(pa),
+        sp = Math.sin(pa);
+      const P = function (q) {
+        const a = q[0],
+          b = -q[1],
+          c = q[2];
+        const z1 = -a * sy + c * cy;
+        return [a * cy + c * sy, b * cp - z1 * sp];
+      };
+      const c0 = P([p[0] + n[0], p[1] + n[1], p[2] + n[2]]);
+      const dl = Math.hypot(dx, dy);
+      let best = null,
+        bs = -2;
+      for (let ax = 0; ax < 3; ax++) {
+        if (n[ax] !== 0) continue;
+        const L = ax === 0 ? ["R", "L"] : ax === 1 ? ["U", "D"] : ["F", "B"],
+          v = p[ax],
+          dPos = (m - v) / 2,
+          dNeg = (v + m) / 2;
+        let tok;
+        if (N % 2 === 1 && v === 0) tok = ax === 0 ? "M" : ax === 1 ? "E" : "S";
+        else if (dPos <= dNeg) tok = dPos === 0 ? L[0] : dPos + 1 + L[0];
+        else tok = dNeg === 0 ? L[1] : dNeg + 1 + L[1];
+        ["", "'"].forEach(function (suf) {
+          const nm = tok + suf,
+            dest = E.movePerm(N, nm);
+          if (!dest) return;
+          const j = dest[i],
+            q = g.pos[j],
+            nn = g.nor[j];
+          const c1 = P([q[0] + nn[0], q[1] + nn[1], q[2] + nn[2]]);
+          const vx = c1[0] - c0[0],
+            vy = c1[1] - c0[1],
+            l = Math.hypot(vx, vy);
+          if (l < 1e-6) return;
+          const cs = (vx * dx + vy * dy) / (l * dl);
+          if (cs > bs) {
+            bs = cs;
+            best = nm;
+          }
+        });
+      }
+      return bs > 0.3 ? best : null;
+    }
     bindStage() {
       const st = this.stageEl,
         self = this;
-      let last = null;
+      let last = null,
+        hit = -1,
+        hx = 0,
+        hy = 0;
       st.addEventListener("pointerdown", function (e) {
+        hit = self.hitAt(e);
+        hx = e.clientX;
+        hy = e.clientY;
         last = { x: e.clientX, y: e.clientY };
         self.drag = true;
         self.vx = self.vy = 0;
@@ -725,6 +805,22 @@
       });
       st.addEventListener("pointermove", function (e) {
         if (!last) return;
+        if (hit >= 0) {
+          const ux = e.clientX - hx,
+            uy = e.clientY - hy;
+          if (ux * ux + uy * uy < 100) return;
+          const nm = self.dragName(hit, ux, uy);
+          hit = -1;
+          if (nm) {
+            self.dragMove(nm);
+            last = null;
+            self.drag = false;
+            st.classList.remove("grab");
+            return;
+          }
+          last = { x: e.clientX, y: e.clientY };
+          return;
+        }
         const dx = e.clientX - last.x,
           dy = e.clientY - last.y;
         last = { x: e.clientX, y: e.clientY };
@@ -736,6 +832,7 @@
       });
       const end = function () {
         last = null;
+        hit = -1;
         self.drag = false;
         st.classList.remove("grab");
         self.kick();

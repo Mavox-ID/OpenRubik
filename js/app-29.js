@@ -1,5 +1,5 @@
 "use strict";
-  function miniMirror(size) {
+  function miniMirror(size, ang) {
     const xs = [0, 0.8, 2.1, 3],
       ys = [0, 1.1, 1.9, 3],
       zs = [0, 0.9, 2.2, 3],
@@ -9,29 +9,70 @@
     for (let i = 0; i < 3; i++)
       for (let j = 0; j < 3; j++)
         for (let k = 0; k < 3; k++) {
-          if (i < 2 && j < 2 && k < 2) continue;
-          boxes.push({ i: i, j: j, k: k, p: bump[n++ % bump.length] });
+          if (i === 1 && j === 1 && k === 1) continue;
+          const p = bump[n++ % bump.length];
+          boxes.push({
+            x: [xs[i], xs[i + 1] + (i === 2 ? p : 0)],
+            y: [ys[j], ys[j + 1] + (j === 2 ? p : 0)],
+            z: [zs[k], zs[k + 1] + (k === 2 ? p : 0)],
+          });
         }
-    boxes.sort(function (a, b) {
-      return a.i + a.j + a.k - (b.i + b.j + b.k);
+    const NR = [
+      [1, 0, 0],
+      [-1, 0, 0],
+      [0, 1, 0],
+      [0, -1, 0],
+      [0, 0, 1],
+      [0, 0, -1],
+    ];
+    const frame = function (a) {
+      const out = [];
+      const pr = function (x, y, z) {
+        return viewRot([(x - 1.65) * 0.6, (z - 1.65) * 0.6, (y - 1.65) * 0.6], -35 + a, 26);
+      };
+      boxes.forEach(function (o) {
+        NR.forEach(function (nv) {
+          const rn = viewRot([nv[0], nv[2], nv[1]], -35 + a, 26);
+          if (rn[2] <= 0.001) return;
+          const fx = nv[0] ? [nv[0] > 0 ? o.x[1] : o.x[0]] : o.x,
+            fy = nv[1] ? [nv[1] > 0 ? o.y[1] : o.y[0]] : o.y,
+            fz = nv[2] ? [nv[2] > 0 ? o.z[1] : o.z[0]] : o.z;
+          let c;
+          if (nv[0]) c = [[fx[0], fy[0], fz[0]], [fx[0], fy[1], fz[0]], [fx[0], fy[1], fz[1]], [fx[0], fy[0], fz[1]]];
+          else if (nv[1]) c = [[fx[0], fy[0], fz[0]], [fx[1], fy[0], fz[0]], [fx[1], fy[0], fz[1]], [fx[0], fy[0], fz[1]]];
+          else c = [[fx[0], fy[0], fz[0]], [fx[1], fy[0], fz[0]], [fx[1], fy[1], fz[0]], [fx[0], fy[1], fz[0]]];
+          const rp = c.map(function (q) {
+            return pr(q[0], q[1], q[2]);
+          });
+          let z = 0;
+          rp.forEach(function (q) {
+            z += q[2];
+          });
+          out.push({ z: z / 4, rn: rn, pts: rp.map(projectPt) });
+        });
+      });
+      out.sort(function (p, q) {
+        return p.z - q.z;
+      });
+      return out;
+    };
+    let g = "";
+    frame(ang || 0).forEach(function (q) {
+      g +=
+        '<polygon points="' +
+        ptsAttr(q.pts) +
+        '" fill="var(--mir-b)" stroke="#07080a" stroke-width="0.035" stroke-linejoin="round"/><polygon points="' +
+        ptsAttr(q.pts) +
+        '" fill="#000" fill-opacity="' +
+        knobLight(q.rn) +
+        '"/>';
     });
-    const ink = ' stroke="#07080a" stroke-width="0.09" stroke-linejoin="round"';
-    let out = "";
-    boxes.forEach(function (o) {
-      const x0 = xs[o.i],
-        y0 = ys[o.j],
-        z0 = zs[o.k],
-        x1 = xs[o.i + 1] + (o.i === 2 ? o.p : 0),
-        y1 = ys[o.j + 1] + (o.j === 2 ? o.p : 0),
-        z1 = zs[o.k + 1] + (o.k === 2 ? o.p : 0);
-      out += isoQuad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], "var(--mir-b)", ink);
-      out += isoQuad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], "rgba(0,0,0,0.2)");
-      out += isoQuad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], "var(--mir-b)", ink);
-      out += isoQuad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], "rgba(0,0,0,0.42)");
-      out += isoQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], "var(--mir-b)", ink);
-      out += isoQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], "rgba(255,255,255," + (0.3 + o.p * 0.6).toFixed(2) + ")");
+    const vb = knobFit("m", function (a) {
+      return frame(a).map(function (q) {
+        return q.pts;
+      });
     });
-    return '<svg class="mini" width="' + size + '" height="' + size + '" viewBox="-2.95 -3.75 5.9 7.3">' + out + "</svg>";
+    return '<svg class="mini" width="' + size + '" height="' + size + '" viewBox="' + vb + '">' + g + "</svg>";
   }
   function miniRem(size) {
     const t = 0.45,
