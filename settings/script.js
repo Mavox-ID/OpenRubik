@@ -164,6 +164,8 @@
       mirror: isHex(lsGet("ob-mirror")) ? lsGet("ob-mirror").toLowerCase() : MIR[0][1],
       instant: !!s.instant,
       speed: +s.speed > 0 ? +s.speed : 0.26,
+      hold: typeof s.hold === "number" && s.hold >= 0 && s.hold <= 1 ? s.hold : 0.3,
+      dragturn: s.dragturn !== false,
       sound: s.sound !== false,
       analytics: s.analytics !== false,
     };
@@ -267,6 +269,8 @@
       show: show,
       instant: D.instant,
       speed: D.speed,
+      hold: D.hold,
+      dragturn: D.dragturn,
       sound: D.sound,
       analytics: D.analytics,
     };
@@ -603,6 +607,30 @@
     rw.appendChild(rng);
     rw.appendChild(rv);
     row(p, "Turn speed", rw);
+    var hg = document.createElement("input");
+    hg.type = "range";
+    hg.min = "0";
+    hg.max = "1";
+    hg.step = "0.05";
+    hg.value = D.hold;
+    var hv = el("b", "sp-val", D.hold.toFixed(2) + " s");
+    hg.oninput = function () {
+      D.hold = +hg.value;
+      hv.textContent = D.hold.toFixed(2) + " s";
+      change();
+    };
+    var hw = el("div", "sp-range");
+    hw.appendChild(hg);
+    hw.appendChild(hv);
+    row(p, "Timer hold time", hw);
+    row(
+      p,
+      "Drag the figure to turn layers",
+      toggle(D.dragturn, function (v) {
+        D.dragturn = v;
+        change();
+      }),
+    );
 
     var pv = section("Privacy");
     row(
@@ -651,6 +679,8 @@
         mirror: MIR[0][1],
         instant: false,
         speed: 0.26,
+        hold: 0.3,
+        dragturn: true,
         sound: true,
         analytics: true,
       };
