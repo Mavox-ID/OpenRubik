@@ -140,6 +140,7 @@ Then open `http://localhost:8000`.
 ├── css/                   shared stylesheets
 ├── js/                    shared scripts: engines, interface, translations
 ├── icons/                 favicon and one icon for every puzzle
+├── img/                   default picture for Sliding 15
 ├── docs/                  documentation hub
 ├── settings/              settings page
 ├── 2x2/ ... rubiks-clock/ one folder for every puzzle
