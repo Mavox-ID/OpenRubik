@@ -142,6 +142,7 @@
       say(msg, "");
       syncPad();
     }
+    syncPad();
     $("s-undo").onclick = function () {
       if (mode !== "edit" || view.busy || !hist.length) return;
       const e = hist.pop();

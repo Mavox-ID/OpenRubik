@@ -5,10 +5,16 @@
       const root = $("tab-" + PAGE_P);
       const kids = Array.prototype.slice.call(root.children);
       const cut = kids.indexOf(root.querySelectorAll(":scope > h2.sec")[1]);
-      kids.forEach(function (n, i) {
-        if (PAGE_VIEW === "mix" ? i < cut : i >= cut) n.hidden = true;
-      });
+      if (PAGE_VIEW === "mix")
+        kids.forEach(function (n, i) {
+          if (i < cut) n.hidden = true;
+        });
+      else
+        kids.slice(cut).forEach(function (n) {
+          root.insertBefore(n, kids[0]);
+        });
     }
+    if (isCube && PAGE_VIEW === "solver") $("tab-solver").parentNode.insertBefore($("tab-scrambler"), $("tab-solver"));
     if (PAGE_VIEW === "mix")
       Array.prototype.forEach.call(document.querySelectorAll("h2.sec"), function (h) {
         if (h.textContent === "Play") h.textContent = "Scramble";

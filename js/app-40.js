@@ -9,7 +9,7 @@
     const cube = curTab === "solver";
     const wantTab = cube ? (PAGE_VIEW === "solver" ? "tab-solver" : "tab-scrambler") : "tab-" + p;
     Array.prototype.forEach.call(document.querySelectorAll("section.tab"), function (t) {
-      t.classList.toggle("on", t.id === wantTab);
+      t.classList.toggle("on", t.id === wantTab || (cube && PAGE_VIEW === "solver" && t.id === "tab-scrambler"));
     });
     if ($("timer")) $("timer").hidden = p === "rem" || p === "slide" || p === "hring" || p === "clock";
     TabNav.reveal();

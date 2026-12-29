@@ -368,7 +368,8 @@
               break;
             }
         const oc = flipP(cell.pos.map(cenS));
-        let tr = [0, 0, 0];
+        let tr = [0, 0, 0],
+          sh = 1;
         if (mv) {
           const r0 = axisRot(oc, an.A, an.fin),
             np = axisRot(flipP(cell.pos), an.A, an.fin).map(function (q) {
@@ -377,9 +378,19 @@
             nc = flipP(flipP(np).map(cenS));
           const s = an.fin ? an.th / an.fin : 0;
           tr = [(nc[0] - r0[0]) * s, (nc[1] - r0[1]) * s, (nc[2] - r0[2]) * s];
+          sh = 1 - 0.16 * Math.sin(Math.PI * Math.max(0, Math.min(1, s)));
         }
         const ctr = Tw(oc, mv, tr);
-        boxes.push({ cell: cell, dim: dim, mv: mv, z: ctr[2], oc: oc, tr: tr });
+        boxes.push({
+          cell: cell,
+          dim: dim.map(function (d) {
+            return d * sh;
+          }),
+          mv: mv,
+          z: ctr[2],
+          oc: oc,
+          tr: tr,
+        });
       });
       boxes.sort(function (a, b) {
         return a.z - b.z;
