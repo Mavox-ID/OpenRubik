@@ -1,7 +1,7 @@
 "use strict";
   (function () {
     const isCube = /^\d$/.test(PAGE_P);
-    if (!isCube && PAGE_P !== "rem" && PAGE_P !== "fto" && PAGE_P !== "slide" && PAGE_P !== "hring" && PAGE_P !== "clock") {
+    if (!isCube && PAGE_P !== "rem" && PAGE_P !== "slide" && PAGE_P !== "hring" && PAGE_P !== "clock") {
       const root = $("tab-" + PAGE_P);
       const kids = Array.prototype.slice.call(root.children);
       const cut = kids.indexOf(root.querySelectorAll(":scope > h2.sec")[1]);
