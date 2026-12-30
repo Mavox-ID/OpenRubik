@@ -139,8 +139,7 @@ Then open `http://localhost:8000`.
 ├── .github/workflows/static.yml
 ├── css/                   shared stylesheets
 ├── js/                    shared scripts: engines, interface, translations
-├── icons/                 favicon and one icon for every puzzle
-├── img/                   default picture for Sliding 15
+├── assets/                favicon, one icon for every puzzle, social preview and the world map
 ├── docs/                  documentation hub
 ├── settings/              settings page
 ├── 2x2/ ... rubiks-clock/ one folder for every puzzle
@@ -153,7 +152,6 @@ Then open `http://localhost:8000`.
 ├── manifest.webmanifest
 ├── robots.txt
 ├── sitemap.xml
-├── og.png
 └── .gitignore
 ```
 
