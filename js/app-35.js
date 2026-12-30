@@ -513,8 +513,14 @@
         PIC.target = -1;
         file.click();
       };
+      PIC.def = new Image();
+      PIC.def.onload = function () {
+        if (!PIC.img && !PIC.each.some(Boolean)) PIC.img = PIC.def;
+        refresh();
+      };
+      PIC.def.src = ROOT + "assets/world-map.jpg";
       $("mp-pdef").onclick = function () {
-        PIC.img = null;
+        PIC.img = PIC.def.complete ? PIC.def : null;
         PIC.each = [null, null, null, null, null, null];
         refresh();
       };

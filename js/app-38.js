@@ -386,8 +386,65 @@
       state[14] ^= 1 << p;
       settle();
     }
+    let dialDrag = null,
+      dialMoved = false;
     faces.forEach(function (svg, f) {
+      svg.style.touchAction = "none";
+      function toSvg(e) {
+        const pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      }
+      svg.addEventListener("pointerdown", function (e) {
+        if (mode !== "play" || busy || e.button !== 0 || e.target.closest(".ck-pin")) return;
+        const g = e.target.closest("g[data-r]");
+        if (!g || !isCorner(+g.dataset.r, +g.dataset.c)) return;
+        const r = +g.dataset.r,
+          c = +g.dataset.c,
+          p = toSvg(e);
+        dialDrag = { f: f, r: r, c: c, cx: c, cy: r, last: Math.atan2(p.y - r, p.x - c), total: 0, base: ang[f][r + "," + c], svg: svg, start: p };
+        dialMoved = false;
+        dialDrag.pid = e.pointerId;
+      });
+      svg.addEventListener("pointermove", function (e) {
+        if (!dialDrag || dialDrag.svg !== svg) return;
+        const p = toSvg(e),
+          a = Math.atan2(p.y - dialDrag.cy, p.x - dialDrag.cx);
+        let d = a - dialDrag.last;
+        if (d > Math.PI) d -= 2 * Math.PI;
+        if (d < -Math.PI) d += 2 * Math.PI;
+        dialDrag.last = a;
+        dialDrag.total += (d * 180) / Math.PI;
+        if (!dialMoved && Math.hypot(p.x - dialDrag.start.x, p.y - dialDrag.start.y) > 0.12) {
+          dialMoved = true;
+          svg.setPointerCapture(dialDrag.pid);
+        }
+        if (dialMoved) setAng(dialDrag.f, dialDrag.r, dialDrag.c, dialDrag.base + dialDrag.total);
+      });
+      function endDial() {
+        if (!dialDrag || dialDrag.svg !== svg) return;
+        const dd = dialDrag;
+        dialDrag = null;
+        if (!dialMoved) return;
+        setTimeout(function () {
+          dialMoved = false;
+        }, 0);
+        const hours = Math.max(-6, Math.min(6, Math.round(dd.total / 30)));
+        settle();
+        if (!hours) return;
+        const ka = amount,
+          ks = sign;
+        amount = Math.abs(hours);
+        sign = hours > 0 ? 1 : -1;
+        userTurn(dd.f, dd.r, dd.c);
+        amount = ka;
+        sign = ks;
+      }
+      svg.addEventListener("pointerup", endDial);
+      svg.addEventListener("pointercancel", endDial);
       svg.addEventListener("click", function (e) {
+        if (dialMoved) return;
         const pin = e.target.closest(".ck-pin"),
           g = e.target.closest("g[data-r]");
         if (pin) userPin(f, +pin.dataset.pin);

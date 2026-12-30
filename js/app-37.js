@@ -419,6 +419,49 @@
       const b = e.target.closest("button");
       if (b) userMove(b.dataset.m);
     };
+    let ringDrag = null;
+    function svgPoint(e) {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function ringTurns() {
+      while (ringDrag && !busy && Math.abs(ringDrag.acc) >= 18) {
+        const fwd = ringDrag.acc > 0;
+        ringDrag.acc += fwd ? -18 : 18;
+        userMove(ringDrag.key + (fwd ? "" : "'"));
+      }
+    }
+    svg.style.touchAction = "none";
+    svg.addEventListener("pointerdown", function (e) {
+      if (mode !== "play") return;
+      const p = svgPoint(e),
+        da = Math.abs(Math.hypot(p.x, p.y) - 1),
+        db = Math.abs(Math.hypot(p.x - R2, p.y) - 1),
+        key = da <= db ? "A" : "B";
+      if (Math.min(da, db) > 0.3) return;
+      const cx = key === "A" ? 0 : R2;
+      ringDrag = { key: key, cx: cx, last: Math.atan2(p.y, p.x - cx), acc: 0 };
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    svg.addEventListener("pointermove", function (e) {
+      if (!ringDrag) return;
+      const p = svgPoint(e),
+        a = Math.atan2(p.y, p.x - ringDrag.cx);
+      let d = a - ringDrag.last;
+      if (d > Math.PI) d -= 2 * Math.PI;
+      if (d < -Math.PI) d += 2 * Math.PI;
+      ringDrag.last = a;
+      ringDrag.acc += (d * 180) / Math.PI;
+      ringTurns();
+    });
+    function endRingDrag() {
+      ringDrag = null;
+    }
+    svg.addEventListener("pointerup", endRingDrag);
+    svg.addEventListener("pointercancel", endRingDrag);
     const view = {
       get busy() {
         return busy;

@@ -127,7 +127,7 @@
     mc.innerHTML = '<span class="ms">' + knobIcon(curP, 0) + "</span>";
     const f = $("fav");
     if (f) {
-      const file = ROOT + "icons/" + ICONS[curP];
+      const file = ROOT + "assets/" + ICONS[curP];
       if (f.getAttribute("href") !== file) {
         f.setAttribute("href", file);
         f.setAttribute("type", "image/png");

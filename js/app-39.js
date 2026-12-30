@@ -230,7 +230,67 @@
       idleP = Promise.resolve(),
       startKeep = null;
     function drawDefault() {
-      return ROOT + "img/earth.jpg";
+      const c = document.createElement("canvas");
+      c.width = c.height = 600;
+      const x = c.getContext("2d");
+      const g = x.createLinearGradient(0, 0, 0, 600);
+      g.addColorStop(0, "#3a7bd5");
+      g.addColorStop(0.55, "#f6d365");
+      g.addColorStop(1, "#fda085");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 600, 600);
+      x.fillStyle = "#fff4c2";
+      x.beginPath();
+      x.arc(430, 220, 84, 0, Math.PI * 2);
+      x.fill();
+      x.fillStyle = "#5b4b8a";
+      x.beginPath();
+      x.moveTo(0, 400);
+      x.lineTo(120, 270);
+      x.lineTo(230, 380);
+      x.lineTo(340, 250);
+      x.lineTo(470, 390);
+      x.lineTo(600, 300);
+      x.lineTo(600, 600);
+      x.lineTo(0, 600);
+      x.fill();
+      x.fillStyle = "#2f6f4e";
+      x.beginPath();
+      x.moveTo(0, 450);
+      x.quadraticCurveTo(150, 350, 300, 440);
+      x.quadraticCurveTo(450, 520, 600, 400);
+      x.lineTo(600, 600);
+      x.lineTo(0, 600);
+      x.fill();
+      x.fillStyle = "#1d4a35";
+      x.beginPath();
+      x.moveTo(0, 520);
+      x.quadraticCurveTo(200, 470, 380, 530);
+      x.quadraticCurveTo(500, 570, 600, 500);
+      x.lineTo(600, 600);
+      x.lineTo(0, 600);
+      x.fill();
+      let seed = 7;
+      const rnd = function () {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      const dots = ["#ffffff", "#ec3030", "#52d467", "#2b61ff", "#f3ee1f", "#ff7a1a"];
+      for (let k = 0; k < 70; k++) {
+        x.fillStyle = dots[k % dots.length];
+        x.globalAlpha = 0.55 + rnd() * 0.4;
+        x.beginPath();
+        x.arc(rnd() * 600, rnd() * 600, 5 + rnd() * 13, 0, Math.PI * 2);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+      x.fillStyle = "#ec3030";
+      x.fillRect(110, 190, 46, 46);
+      x.fillStyle = "#2b61ff";
+      x.fillRect(156, 236, 46, 46);
+      x.fillStyle = "#52d467";
+      x.fillRect(64, 236, 46, 46);
+      return c.toDataURL("image/jpeg", 0.9);
     }
     let pic = drawDefault();
     function solvedState() {
@@ -280,14 +340,50 @@
         d.appendChild(im);
         d.appendChild(lb);
         d.onclick = function () {
+          if (slideSwiped) return;
           userMove(t);
         };
+        d.addEventListener("pointerdown", function (e) {
+          if (mode !== "play" || busy) return;
+          slideDrag = { t: t, x: e.clientX, y: e.clientY, id: e.pointerId };
+          slideSwiped = false;
+        });
         board.appendChild(d);
         tiles[t] = d;
       }
       board.classList.toggle("nonum", !$("sl-num").checked);
       layout(0);
     }
+    let slideDrag = null,
+      slideSwiped = false;
+    board.style.touchAction = "none";
+    board.addEventListener("pointermove", function (e) {
+      if (!slideDrag) return;
+      const dx = e.clientX - slideDrag.x,
+        dy = e.clientY - slideDrag.y,
+        size = board.getBoundingClientRect().width / n;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < size * 0.28) return;
+      const t = slideDrag.t,
+        b = state.indexOf(0),
+        i = state.indexOf(t),
+        horiz = Math.abs(dx) > Math.abs(dy);
+      slideDrag = null;
+      let ok = false;
+      if (horiz && ((b / n) | 0) === ((i / n) | 0)) ok = dx > 0 ? b > i : b < i;
+      if (!horiz && b % n === i % n) ok = dy > 0 ? b > i : b < i;
+      if (!ok) return;
+      slideSwiped = true;
+      userMove(t);
+    });
+    function endSlideDrag() {
+      slideDrag = null;
+      if (slideSwiped)
+        setTimeout(function () {
+          slideSwiped = false;
+        }, 0);
+    }
+    board.addEventListener("pointerup", endSlideDrag);
+    board.addEventListener("pointercancel", endSlideDrag);
     function clock() {
       $("sl-time").textContent = ((performance.now() - t0) / 1000).toFixed(2);
     }
