@@ -115,12 +115,22 @@
       onStroke: function () {
         if (view.busy || mode !== "edit") return;
         view.clearMarks();
+        if (pic) {
+          strokeOn = true;
+          return;
+        }
         hist.push(snap());
         view.stk = null;
         updUndo();
       },
       onPaint: function (i) {
         if (view.busy || mode !== "edit") return;
+        if (pic) {
+          if (!strokeOn) return;
+          strokeOn = false;
+          picPaint(i);
+          return;
+        }
         if (i % 9 === 4) return;
         view.state[i] = cls;
         view.render();
@@ -128,6 +138,150 @@
     });
     view.setEditable(true);
     view.ghost = !!ghost;
+    let tileAt = new Array(54).fill(-1),
+      crot = [0, 0, 0, 0, 0, 0],
+      selTile = -1,
+      strokeOn = false;
+    const FARTAG = { pos: [9, 9, 9], nor: [1, 0, 0], up: [0, 1, 0] };
+    function picRebuild() {
+      const g = view.g,
+        stk = new Array(54);
+      for (let t = 0; t < 54; t++) stk[t] = { pos: FARTAG.pos.slice(), nor: FARTAG.nor.slice(), up: FARTAG.up.slice() };
+      const st = new Array(54).fill(-1);
+      for (let i = 0; i < 54; i++) {
+        const hh = tileAt[i];
+        if (hh < 0) continue;
+        let up;
+        if (i % 9 === 4) {
+          const f = g.fof[i];
+          let t0 = { pos: g.pos[i].slice(), nor: g.nor[i].slice(), up: UPV[f].slice() };
+          for (let q = 0; q < crot[f]; q++) t0 = advanceTag(3, t0, ["URFDLB"[f]]);
+          up = t0.up;
+        } else up = picUp(g, hh, i);
+        stk[hh] = { pos: g.pos[i].slice(), nor: g.nor[i].slice(), up: up };
+        st[i] = Math.floor(hh / 9);
+      }
+      view.stk = stk;
+      view.state = st;
+      cen = PIC_CI.map(function (i) {
+        return stk[i];
+      });
+    }
+    function picLoad() {
+      const pm = picMap(view);
+      tileAt = pm.h.slice();
+      const sg = picOri([advanceTag(3, idStk(view.g)[4], ["U"])])[0] === 1 ? 1 : 3;
+      PIC_CI.forEach(function (ci, f) {
+        crot[f] = pm.h[ci] >= 0 ? (pm.k[ci] * sg) % 4 : 0;
+      });
+    }
+    function picDq() {
+      const base = PIC_CI.map(function (ci) {
+        return idStk(view.g)[ci];
+      });
+      const out = [];
+      for (let f = 0; f < 6; f++)
+        for (let k = 0; k < 3; k++) {
+          const o = picOri(
+            base.map(function (t) {
+              return advanceTag(3, t, ["URFDLB"[f] + ["", "2", "'"][k]]);
+            }),
+          );
+          out.push(o[f]);
+        }
+      return out;
+    }
+    function picCheck() {
+      const g = view.g,
+        by = {},
+        bad = [];
+      for (let i = 0; i < 54; i++) {
+        if (i % 9 === 4) continue;
+        const hh = tileAt[i],
+          w = picMove(g, hh, i, [1, 2, 4]),
+          key = g.pos[i].join(",");
+        const sig = g.pos[hh].join(",") + "|" + (w ? w.map(function (v) {
+          return v.toFixed(2);
+        }).join(",") : "x");
+        (by[key] = by[key] || []).push({ i: i, sig: sig });
+      }
+      Object.keys(by).forEach(function (k) {
+        const list = by[k];
+        if (
+          list.some(function (e) {
+            return e.sig !== list[0].sig;
+          })
+        )
+          list.forEach(function (e) {
+            bad.push(e.i);
+          });
+      });
+      return bad;
+    }
+    function picPaint(i) {
+      say(msg, "");
+      if (i % 9 === 4) {
+        hist.push(snap());
+        updUndo();
+        const f = Math.floor(i / 9);
+        crot[f] = (crot[f] + 1) % 4;
+        picRebuild();
+        view.render();
+        palMark();
+        return;
+      }
+      if (selTile < 0) {
+        say(msg, "Pick a piece of the picture first.");
+        return;
+      }
+      if (!picUp(view.g, selTile, i)) {
+        say(msg, "This piece does not fit that place.");
+        return;
+      }
+      hist.push(snap());
+      updUndo();
+      for (let j = 0; j < 54; j++) if (tileAt[j] === selTile) tileAt[j] = -1;
+      tileAt[i] = selTile;
+      picRebuild();
+      view.render();
+      palMark();
+    }
+    function palMark() {
+      const used = new Set(tileAt);
+      Array.prototype.forEach.call($("mir-pal").querySelectorAll("i"), function (b) {
+        const hh = +b.dataset.h;
+        b.classList.toggle("on", hh === selTile);
+        b.classList.toggle("used", used.has(hh) && hh % 9 !== 4);
+      });
+    }
+    function buildPal() {
+      const pal = $("mir-pal");
+      pal.innerHTML = "";
+      pal.classList.add("tpal");
+      for (let f = 0; f < 6; f++) {
+        const grp = el("div", "ptg");
+        for (let t = 0; t < 9; t++) {
+          const hh = f * 9 + t,
+            b = el("i", t === 4 ? "ctr" : "");
+          b.dataset.h = hh;
+          b.style.backgroundColor = COLORS[f];
+          b.style.backgroundImage = 'url("' + PIC.urls[f] + '")';
+          b.style.backgroundSize = "300% 300%";
+          b.style.backgroundPosition = (t % 3) * 50 + "% " + Math.floor(t / 3) * 50 + "%";
+          b.onclick = function () {
+            if (t === 4) return;
+            selTile = hh;
+            palMark();
+          };
+          grp.appendChild(b);
+        }
+        pal.appendChild(grp);
+      }
+      palMark();
+    }
+    function picCentres() {
+      for (let f = 0; f < 6; f++) tileAt[PIC_CI[f]] = PIC_CI[f];
+    }
     view.skin = pic
       ? picSkin()
       : ghost
@@ -141,6 +295,8 @@
       const h = view.state.slice();
       h.stk = view.stk;
       h.cen = cen;
+      h.tiles = tileAt.slice();
+      h.crot = crot.slice();
       return h;
     }
     if (pic) {
@@ -153,6 +309,11 @@
       });
     }
     view.state = solvedObs.slice();
+    if (pic) {
+      tileAt = [];
+      for (let t = 0; t < 54; t++) tileAt.push(t);
+      picRebuild();
+    }
     view.render();
 
     function updUndo() {
@@ -177,7 +338,7 @@
       }
     }
 
-    for (let k = 0; k < 6 && ghost; k++) {
+    for (let k = 0; k < 6 && ghost && !pic; k++) {
       const b = el("div", "pc" + (k === cls ? " on" : ""));
       b.style.background = COLORS[k];
       b.onclick = function () {
@@ -188,6 +349,7 @@
       };
       pal.appendChild(b);
     }
+    if (pic) buildPal();
     let solStart = null;
     const adapter = {
       apply: function (s, m) {
@@ -222,10 +384,18 @@
     $("mir-blank").onclick = function () {
       if (mode !== "edit" || view.busy) return;
       hist.push(snap());
-      view.stk = null;
       updUndo();
       view.clearMarks();
       say(msg, "");
+      if (pic) {
+        tileAt = new Array(54).fill(-1);
+        picCentres();
+        picRebuild();
+        view.render();
+        palMark();
+        return;
+      }
+      view.stk = null;
       view.state = view.state.map(function (v, i) {
         return i % 9 === 4 ? (ghost ? Math.floor(i / 9) : 4) : -1;
       });
@@ -239,10 +409,11 @@
       say(msg, "");
       view.state = solvedObs.slice();
       if (pic) {
-        view.stk = idStk(view.g);
-        cen = PIC_CI.map(function (i) {
-          return view.stk[i];
-        });
+        tileAt = [];
+        for (let t = 0; t < 54; t++) tileAt.push(t);
+        crot = [0, 0, 0, 0, 0, 0];
+        picRebuild();
+        palMark();
       }
       view.render();
     };
@@ -258,9 +429,9 @@
         view.stk = idStk(view.g).map(function (t) {
           return advanceTag(3, t, r.alg);
         });
-        cen = PIC_CI.map(function (i) {
-          return view.stk[i];
-        });
+        picLoad();
+        picRebuild();
+        palMark();
       }
       view.render();
     };
@@ -271,8 +442,10 @@
       const hv = hist.pop();
       view.state = hv.slice();
       if (pic) {
-        view.stk = hv.stk;
-        cen = hv.cen;
+        tileAt = hv.tiles.slice();
+        crot = hv.crot.slice();
+        picRebuild();
+        palMark();
       }
       updUndo();
       view.render();
@@ -285,7 +458,12 @@
       $("mir-edit").hidden = false;
       if (keep) {
         view.state = keep.slice();
-        if (pic) view.stk = keepStk;
+        if (pic) {
+          view.stk = keepStk;
+          picLoad();
+          picRebuild();
+          palMark();
+        }
         view.render();
       }
     }
@@ -304,28 +482,47 @@
         return;
       }
       const isSolved = ob.join() === solvedObs.join();
-      if (isSolved) {
-        const f0 = pic ? picFix(cen, []) : [];
-        if (!f0 || !f0.length) {
-          say(msg, "The cube is already solved", "ok");
+      let need = null;
+      if (pic) {
+        const badP = picCheck();
+        if (badP.length) {
+          say(msg, "These pieces do not fit together. Check the marked stickers.", "bad");
+          view.mark(badP);
           return;
         }
+        cen = PIC_CI.map(function (i) {
+          return view.stk[i];
+        });
+        need = picOri(cen).map(function (v) {
+          return (4 - v) % 4;
+        });
+      }
+      if (isSolved && (!pic || need.every(function (v) {
+        return !v;
+      }))) {
+        say(msg, "The cube is already solved", "ok");
+        return;
       }
       const btn = $("mir-solve");
       btn.disabled = true;
       try {
-        const wt = Wait.start(msg, "mirror");
+        const wt = Wait.start(msg, pic ? "picture" : "mirror");
         let r;
         try {
-          r = isSolved ? { ok: true, moves: [] } : ghost ? await callEngine("solve", [3, ob]) : await callEngine("mirSolve", [ob]);
+          if (pic) {
+            r = await callEngine("picSolve", [ob, need, picDq()]);
+            if (!r.ok) {
+              r = await callEngine("solve", [3, ob]);
+              if (r.ok) {
+                const fx = picFix(cen, r.moves);
+                if (fx) r.moves = r.moves.concat(fx);
+              }
+            }
+          } else r = isSolved ? { ok: true, moves: [] } : ghost ? await callEngine("solve", [3, ob]) : await callEngine("mirSolve", [ob]);
         } finally {
           wt.stop(r && r.ok);
         }
         if (ghost && r.ok) r.start = ob.slice();
-        if (pic && r.ok) {
-          const fx = picFix(cen, r.moves);
-          if (fx) r.moves = r.moves.concat(fx);
-        }
         if (!r.ok) {
           if (ghost) {
             say(msg, r.error || "This cube can not be solved. Check the colours.", "bad");
@@ -489,10 +686,10 @@
       view.clearMarks();
       view.state = ghost ? d.state.slice() : E.mirObs(d.state);
       if (pic) {
-        view.stk = d.stk || null;
-        cen = (d.stk || idStk(view.g)).filter(function (t, i) {
-          return PIC_CI.indexOf(i) >= 0;
-        });
+        view.stk = d.stk || idStk(view.g);
+        picLoad();
+        picRebuild();
+        palMark();
       }
       hist.length = 0;
       updUndo();
@@ -506,6 +703,7 @@
       const file = $("mp-pfile");
       const refresh = function () {
         picBuild();
+        buildPal();
         view.render();
         pview.render();
       };

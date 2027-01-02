@@ -392,9 +392,104 @@
           tr: tr,
         });
       });
-      boxes.sort(function (a, b) {
-        return a.z - b.z;
+      {
+        const oc0 = flipP([0, 0, 0].map(cenS));
+        boxes.push({
+          cell: { idxs: [], pos: [0, 0, 0] },
+          dim: [DH[1], DH[1], DH[1]],
+          mv: false,
+          z: Tw(oc0, false, [0, 0, 0])[2],
+          oc: oc0,
+          tr: [0, 0, 0],
+          core: true,
+        });
+      }
+      const dirV = [-sy * cp, sp, cy * cp];
+      const dotv = function (p, q) {
+        return p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+      };
+      boxes.forEach(function (bx) {
+        let c = bx.oc.slice(),
+          ax = [
+            [1, 0, 0],
+            [0, 1, 0],
+            [0, 0, 1],
+          ];
+        if (bx.mv) {
+          c = axisRot(c, an.A, an.th);
+          c = [c[0] + bx.tr[0], c[1] + bx.tr[1], c[2] + bx.tr[2]];
+          ax = ax.map(function (e) {
+            return axisRot(e, an.A, an.th);
+          });
+        }
+        bx.c = c;
+        bx.ax = ax;
       });
+      const frontOrder = function (A, B) {
+        const t = [B.c[0] - A.c[0], B.c[1] - A.c[1], B.c[2] - A.c[2]];
+        const axes = [];
+        for (let i = 0; i < 3; i++) axes.push(A.ax[i]);
+        for (let i = 0; i < 3; i++) axes.push(B.ax[i]);
+        for (let i = 0; i < 3; i++)
+          for (let j = 0; j < 3; j++) {
+            const a = A.ax[i],
+              b = B.ax[j];
+            const cr = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+            const l = Math.hypot(cr[0], cr[1], cr[2]);
+            if (l > 1e-5) axes.push([cr[0] / l, cr[1] / l, cr[2] / l]);
+          }
+        for (let q = 0; q < axes.length; q++) {
+          const u = axes[q];
+          let ra = 0,
+            rb = 0;
+          for (let i = 0; i < 3; i++) {
+            ra += A.dim[i] * Math.abs(dotv(A.ax[i], u));
+            rb += B.dim[i] * Math.abs(dotv(B.ax[i], u));
+          }
+          const dist = dotv(t, u);
+          if (Math.abs(dist) - ra - rb > 1e-4) {
+            const w = dotv(dirV, u);
+            if (Math.abs(w) > 1e-3) return dist > 0 === w > 0 ? -1 : 1;
+          }
+        }
+        return 0;
+      };
+      {
+        const n = boxes.length,
+          indeg = new Array(n).fill(0),
+          succ = boxes.map(function () {
+            return [];
+          });
+        for (let i = 0; i < n; i++)
+          for (let j = i + 1; j < n; j++) {
+            const r = frontOrder(boxes[i], boxes[j]);
+            if (r < 0) {
+              succ[i].push(j);
+              indeg[j]++;
+            } else if (r > 0) {
+              succ[j].push(i);
+              indeg[i]++;
+            }
+          }
+        const done = new Array(n).fill(false),
+          out = [];
+        for (let step = 0; step < n; step++) {
+          let pick = -1;
+          for (let i = 0; i < n; i++)
+            if (!done[i] && indeg[i] === 0 && (pick < 0 || boxes[i].z < boxes[pick].z)) pick = i;
+          if (pick < 0)
+            for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || boxes[i].z < boxes[pick].z)) pick = i;
+          done[pick] = true;
+          out.push(boxes[pick]);
+          succ[pick].forEach(function (j) {
+            indeg[j]--;
+          });
+        }
+        boxes.length = 0;
+        out.forEach(function (b) {
+          boxes.push(b);
+        });
+      }
       const path = function (l) {
         ctx.beginPath();
         ctx.moveTo(l[0][0], l[0][1]);
@@ -460,6 +555,8 @@
                   : mix([20, 23, 28], [44, 49, 58], lit);
             }
             const blank = self.ghost ? si >= 0 && self.state[si] < 0 : si >= 0 && ob[si] < 0;
+            const inner = si < 0 && !self.ghost;
+            if (inner) col = mix(col, [12, 14, 18], bx.core ? 0.82 : 0.58);
             path(quad);
             ctx.fillStyle = blank ? "#c4cbd6" : rgb(col);
             ctx.fill();
@@ -495,15 +592,30 @@
               gy0 = Math.min.apply(null, ys),
               gx1 = Math.max.apply(null, xs),
               gy1 = Math.max.apply(null, ys);
-            const gr = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
-            gr.addColorStop(0, "rgba(255,255,255," + (0.16 + 0.3 * lit).toFixed(2) + ")");
-            gr.addColorStop(0.5, "rgba(255,255,255,0)");
-            gr.addColorStop(1, "rgba(0,0,0,0.16)");
+            if (!inner) {
+              const gr = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
+              gr.addColorStop(0, "rgba(255,255,255," + (0.22 + 0.34 * lit).toFixed(2) + ")");
+              gr.addColorStop(0.28, "rgba(255,255,255,0)");
+              gr.addColorStop(0.52, "rgba(255,255,255," + (0.1 + 0.16 * lit).toFixed(2) + ")");
+              gr.addColorStop(0.7, "rgba(0,0,0,0.04)");
+              gr.addColorStop(1, "rgba(0,0,0,0.24)");
+              path(quad);
+              ctx.fillStyle = gr;
+              ctx.fill();
+              const cx0 = (quad[0][0] + quad[1][0] + quad[2][0] + quad[3][0]) / 4,
+                cy0 = (quad[0][1] + quad[1][1] + quad[2][1] + quad[3][1]) / 4;
+              path(
+                quad.map(function (p) {
+                  return [cx0 + (p[0] - cx0) * 0.9, cy0 + (p[1] - cy0) * 0.9];
+                }),
+              );
+              ctx.strokeStyle = "rgba(255,255,255," + (0.16 + 0.22 * lit).toFixed(2) + ")";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
             path(quad);
-            ctx.fillStyle = gr;
-            ctx.fill();
-            ctx.strokeStyle = "#0b0b0d";
-            ctx.lineWidth = 1.1;
+            ctx.strokeStyle = "#050507";
+            ctx.lineWidth = 1.5;
             ctx.stroke();
             if (si >= 0) {
               const fl = self.flags[si];

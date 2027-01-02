@@ -679,6 +679,110 @@ function createCubeEngine() {
     if (!best) throw new Error("No solution found");
     return best;
   }
+  function solve3CubieCen(c, timeMs, need, dq, lim0, cap2) {
+    const T = initTables3(),
+      t0 = Date.now();
+    const tw0 = twistOf(c),
+      fl0 = flipOf(c),
+      sl0 = sliceOf(c);
+    const path = [],
+      path2 = [],
+      rem = need.slice();
+    let best = null,
+      limit = lim0,
+      nodes = 0,
+      dead = false;
+    function nz() {
+      let n = 0;
+      for (let i = 0; i < 6; i++) if (rem[i]) n++;
+      return n;
+    }
+    function p2(cp, ep, sl, depth, last) {
+      if (depth === 0) return cp === 0 && ep === 0 && sl === 0 && nz() === 0;
+      if (nz() > depth) return false;
+      if ((++nodes & 4095) === 0 && Date.now() - t0 > timeMs) dead = true;
+      if (dead) return false;
+      const h = Math.max(T.pSC[sl * 40320 + cp], T.pSE[sl * 40320 + ep]);
+      if (h > depth) return false;
+      for (let k = 0; k < 10; k++) {
+        const m = P2M[k],
+          f = (m / 3) | 0;
+        if (last >= 0) {
+          const lf = (last / 3) | 0;
+          if (f === lf || (f % 3 === lf % 3 && f < lf)) continue;
+        }
+        const d = dq[m];
+        rem[f] = (rem[f] - d + 4) & 3;
+        path2.push(m);
+        if (p2(T.cpM[cp * 10 + k], T.epM[ep * 10 + k], T.slM2[sl * 10 + k], depth - 1, m)) return true;
+        path2.pop();
+        rem[f] = (rem[f] + d) & 3;
+      }
+      return false;
+    }
+    function tryP2() {
+      if (dead || Date.now() - t0 > timeMs) {
+        dead = true;
+        return true;
+      }
+      const room = Math.min(limit - path.length, cap2);
+      if (room < 0) return false;
+      let cc = c;
+      for (const m of path) cc = cmul(cc, T.mc[m]);
+      const cp = permIndex(cc.cp),
+        ep = permIndex(cc.ep.slice(0, 8)),
+        sl = permIndex(
+          cc.ep.slice(8).map(function (v) {
+            return v - 8;
+          }),
+        );
+      const last = path.length ? path[path.length - 1] : -1;
+      const snap = rem.slice();
+      for (let d2 = 0; d2 <= room && !dead; d2++) {
+        path2.length = 0;
+        if (p2(cp, ep, sl, d2, last)) {
+          best = path.concat(path2);
+          for (let i = 0; i < 6; i++) rem[i] = snap[i];
+          return true;
+        }
+      }
+      return dead;
+    }
+    function p1(tw, fl, sl, depth, last) {
+      if (dead) return true;
+      if (depth === 0) {
+        if (tw || fl || sl) return false;
+        if (path.length && T.p2set[path[path.length - 1]]) return false;
+        if ((rem[1] | rem[2] | rem[4] | rem[5]) & 1) return false;
+        return tryP2();
+      }
+      if ((++nodes & 1023) === 0 && Date.now() - t0 > timeMs) {
+        dead = true;
+        return true;
+      }
+      const h = Math.max(T.pST[sl * 2187 + tw], T.pSF[sl * 2048 + fl]);
+      if (h > depth) return false;
+      for (let m = 0; m < 18; m++) {
+        const f = (m / 3) | 0;
+        if (last >= 0) {
+          const lf = (last / 3) | 0;
+          if (f === lf || (f % 3 === lf % 3 && f < lf)) continue;
+        }
+        const d = dq[m];
+        rem[f] = (rem[f] - d + 4) & 3;
+        path.push(m);
+        if (p1(T.twM[tw * 18 + m], T.flM[fl * 18 + m], T.slM[sl * 18 + m], depth - 1, m)) return true;
+        path.pop();
+        rem[f] = (rem[f] + d) & 3;
+      }
+      return false;
+    }
+    for (let d1 = 0; d1 <= Math.min(limit, 14) && !best && !dead; d1++) {
+      path.length = 0;
+      if (p1(tw0, fl0, sl0, d1, -1)) break;
+    }
+    return best;
+  }
   let T2 = null;
   const P7 = [0, 1, 2, 3, 4, 5, 7];
   function init2() {
@@ -1336,6 +1440,20 @@ function createCubeEngine() {
     }
     return best;
   }
+  function picSolve3(state, need, dq, planIn) {
+    const c = toCubie(state);
+    if (c.err) return { ok: false };
+    const zero = need.every(function (v) {
+      return !v;
+    });
+    if (zero && isSolvedCubie(c)) return { ok: true, moves: [] };
+    const plan = planIn || [[1500, 24, 13], [2000, 26, 13], [2500, 28, 13], [4000, 31, 14]];
+    for (let i = 0; i < plan.length; i++) {
+      const r = solve3CubieCen(c, plan[i][0], need, dq, plan[i][1], plan[i][2] || 18);
+      if (r) return { ok: true, moves: r.map(nameOfId) };
+    }
+    return { ok: false };
+  }
   function solveValid(N, state, quality) {
     const q = QUALITY[quality] || QUALITY.good;
     if (N === 3) {
@@ -1774,6 +1892,7 @@ function createCubeEngine() {
     rotClockwise: rotClockwise,
     diagnose: diagnose,
     solve: apiSolve,
+    picSolve: picSolve3,
     explain: explainRun,
     scramble: apiScramble,
     warmup: apiWarmup,

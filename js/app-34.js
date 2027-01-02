@@ -69,10 +69,7 @@
   }
   function picSkin() {
     return function (view) {
-      const full = view.state.every(function (v) {
-        return v >= 0;
-      });
-      const pm = full && view.stk ? picMap(view) : null;
+      const pm = view.stk ? picMap(view) : null;
       for (let i = 0; i < view.g.total; i++) {
         const cell = view.cells[i],
           c = view.state[i];
@@ -112,6 +109,48 @@
       view.mirOb = null;
       if (view.cv) view.draw();
     };
+  }
+  function picFrame(pos, nor) {
+    const pl = Math.hypot(pos[0], pos[1], pos[2]),
+      e1 = pos.map(function (v) {
+        return v / pl;
+      });
+    const d = dot(nor, e1);
+    const w = nor.map(function (v, i) {
+      return v - d * e1[i];
+    });
+    const wl = Math.hypot(w[0], w[1], w[2]);
+    if (wl < 1e-6) return null;
+    const e2 = w.map(function (v) {
+      return v / wl;
+    });
+    const e3 = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    return [e1, e2, e3];
+  }
+  function picMove(g, hh, i, v) {
+    const nz = function (p) {
+      return p.filter(function (x) {
+        return Math.abs(x) > 1e-6;
+      }).length;
+    };
+    if (nz(g.pos[hh]) !== nz(g.pos[i]) || nz(g.pos[i]) < 2) return null;
+    const a = picFrame(g.pos[hh], g.nor[hh]),
+      b = picFrame(g.pos[i], g.nor[i]);
+    if (!a || !b) return null;
+    const out = [0, 0, 0];
+    for (let j = 0; j < 3; j++) {
+      const c = dot(v, a[j]);
+      for (let k = 0; k < 3; k++) out[k] += c * b[j][k];
+    }
+    return out;
+  }
+  function picUp(g, hh, i) {
+    const o = picMove(g, hh, i, UPV[g.fof[hh]]);
+    return o
+      ? o.map(function (v) {
+          return Math.round(v);
+        })
+      : null;
   }
   function picOri(tags) {
     return tags.map(function (t) {
